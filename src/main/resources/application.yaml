@@ -66,7 +66,7 @@ server:
 
 jwt:
   secret-key: ${SECRET_KEY}
-  expiration: 86400000
+  expiration: 2629800000
 email:
   service:
     url: ${EMAIL_SERVICE}
