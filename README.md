@@ -63,7 +63,11 @@ CineVerse provides the server-side business logic for discovering movies, schedu
 | Testing dependencies | Spring Boot starter-test and actuator, JPA, validation, MVC and security test starters |
 | Infrastructure | Eclipse Temurin 21 JDK/JRE Docker images; Render service URLs |
 
-![Spring Security](https://img.shields.io/badge/Spring%20Security-6DB33F) ![MapStruct](https://img.shields.io/badge/MapStruct-1.6.3) ![Razorpay](https://img.shields.io/badge/Razorpay-1.4.7-3395FF) ![ZXing](https://img.shields.io/badge/ZXing-3.5.4) ![Docker](https://img.shields.io/badge/Docker-2496ED)
+![Spring Security](https://img.shields.io/badge/Spring%20Security-6DB33F)
+![MapStruct](https://img.shields.io/badge/MapStruct-1.6.3-E34F26)
+![Razorpay](https://img.shields.io/badge/Razorpay-1.4.7-3395FF)
+![ZXing](https://img.shields.io/badge/ZXing-3.5.4-4285F4)
+![Docker](https://img.shields.io/badge/Docker-2496ED)
 
 Versions are declarations in `pom.xml`, not a verified resolved dependency tree. Spring Cloud dependency management declares 2025.1.0; Kafka dependencies are commented out.
 
