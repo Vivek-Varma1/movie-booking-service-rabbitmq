@@ -4,6 +4,7 @@ import com.vivekvarma1.moviebooking.event.entity.Movie;
 import com.vivekvarma1.moviebooking.show.entity.Show;
 
 import com.vivekvarma1.moviebooking.show.entity.ShowSlot;
+import com.vivekvarma1.moviebooking.show.entity.ShowSeatStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -26,7 +27,37 @@ public interface ShowRepository extends JpaRepository<Show, Long> {
 
     List<Show>findByShowDateAfter(LocalDate showDateIsGreaterThan);
 
-//    @Query("""
+    @Query("""
+        select s.id as showId,
+               s.showDate as showDate,
+               s.showSlot as showSlot,
+               s.status as status,
+               m.durationInMinutes as durationInMinutes,
+               sc.id as screenId,
+               sc.name as screenName,
+               t.id as theatreId,
+               t.name as theatreName,
+               m.id as movieId,
+               m.movieName as movieName,
+               sum(case when ss.status = :availableStatus then 1 else 0 end) as availableSeats,
+               count(ss.id) as totalSeats,
+               min(ss.price) as minimumPrice
+        from Show s
+        join s.movie m
+        join s.screen sc
+        left join sc.theatre t
+        left join s.showSeats ss
+        where s.showDate > :today
+        group by s.id, s.showDate, s.showSlot, s.status,
+                 m.durationInMinutes, sc.id, sc.name,
+                 t.id, t.name, m.id, m.movieName
+        """)
+    List<ShowSummaryProjection> findUpcomingShowSummaries(
+            @Param("today") LocalDate today,
+            @Param("availableStatus") ShowSeatStatus availableStatus
+    );
+
+    //    @Query("""
 //select distinct s.showDate
 //from Show s
 //join s.screen sc
@@ -41,7 +72,7 @@ public interface ShowRepository extends JpaRepository<Show, Long> {
 //            @Param("movieId") Long movieId,
 //            @Param("cityId") Long cityId
 //    );
-@Query("""
+    @Query("""
 select distinct s.showDate
 from Show s
 join s.screen sc
@@ -53,11 +84,11 @@ com.vivekvarma1.moviebooking.show.entity.ShowStatus.OPEN_FOR_BOOKING
 and s.showDate >= :today
 order by s.showDate
 """)
-List<LocalDate> findAvailableDates(
-        @Param("movieId") Long movieId,
-        @Param("cityId") Long cityId,
-        @Param("today") LocalDate today
-);
+    List<LocalDate> findAvailableDates(
+            @Param("movieId") Long movieId,
+            @Param("cityId") Long cityId,
+            @Param("today") LocalDate today
+    );
     @Query("""
 select distinct s
 from Show s
@@ -90,7 +121,7 @@ order by s.movie.releaseDate desc
 """)
     List<Movie> findMoviesByCity(
             @Param("cityId") Long cityId,
-         @Param("today") LocalDate today
+            @Param("today") LocalDate today
     );
     @Query("""
 select distinct s.movie

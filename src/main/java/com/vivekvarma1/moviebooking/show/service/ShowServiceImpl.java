@@ -9,8 +9,10 @@ import com.vivekvarma1.moviebooking.show.dto.response.ShowResponse;
 import com.vivekvarma1.moviebooking.show.dto.request.CreateShowRequest;
 import com.vivekvarma1.moviebooking.show.entity.Show;
 import com.vivekvarma1.moviebooking.show.entity.ShowStatus;
+import com.vivekvarma1.moviebooking.show.entity.ShowSeatStatus;
 import com.vivekvarma1.moviebooking.show.mapper.ShowMapper;
 import com.vivekvarma1.moviebooking.show.repository.ShowRepository;
+import com.vivekvarma1.moviebooking.show.repository.ShowSummaryProjection;
 import com.vivekvarma1.moviebooking.theatre.entity.Screen;
 import com.vivekvarma1.moviebooking.theatre.entity.Seat;
 import com.vivekvarma1.moviebooking.theatre.repository.ScreenRepository;
@@ -21,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -112,12 +115,37 @@ public class ShowServiceImpl implements ShowService {
     @Transactional(readOnly = true)
     @Override
     public List<ShowResponse> getAllShows() {
-        log.info("Today = {}", LocalDate.now());
-        return showRepository.findByShowDateAfter(LocalDate.now())
+        LocalDate today = LocalDate.now();
+        log.info("Today = {}", today);
+        return showRepository.findUpcomingShowSummaries(today, ShowSeatStatus.AVAILABLE)
                 .stream()
-                .map(showMapper::toResponse)
+                .map(this::toSummaryResponse)
                 .toList();
     }
+
+    private ShowResponse toSummaryResponse(ShowSummaryProjection row) {
+        LocalDateTime start = LocalDateTime.of(
+                row.getShowDate(), row.getShowSlot().getStartTime());
+        return ShowResponse.builder()
+                .showId(row.getShowId())
+                .startTime(start)
+                .endTime(start.plusMinutes(row.getDurationInMinutes()))
+                .durationInMinutes(row.getDurationInMinutes())
+                .screenId(row.getScreenId())
+                .screenName(row.getScreenName())
+                .theatreId(row.getTheatreId())
+                .theatreName(row.getTheatreName())
+                .movieId(row.getMovieId())
+                .movieName(row.getMovieName())
+                .availableSeats(Math.toIntExact(row.getAvailableSeats()))
+                .totalSeats(Math.toIntExact(row.getTotalSeats()))
+                .minimumPrice(row.getMinimumPrice() == null
+                        ? BigDecimal.ZERO : row.getMinimumPrice())
+                .status(row.getStatus())
+                .showSlot(row.getShowSlot())
+                .build();
+    }
+
     @Override
     public void deleteShow(Long showId) {
 
