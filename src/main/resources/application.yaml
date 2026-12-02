@@ -87,4 +87,4 @@ app:
   frontend-url: ${FRONTEND_URL:https://cineverse-booking.vercel.app}
 
 ticket:
-  check-in-opens-minutes-before: ${CHECK_IN_OPENS_MINUTES_BEFORE:120}
+  check-in-opens-minutes-before: ${CHECK_IN_OPENS_MINUTES_BEFORE:30}
